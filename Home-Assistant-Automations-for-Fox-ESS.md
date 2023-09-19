@@ -1,12 +1,31 @@
-# Overview
+## Energy Management Automation Based on Solcast Future PV Output
 
-Run an Energy Management Automation to control the charge period the night before, based upon the Solcast future PV output for the day ahead. 
+### Overview
 
-You can base your automations upon the future PV predictions, along with the size of your battery, PV Array and load utilisation. 
+The purpose of this section is to guide you through the setup of an Energy Management Automation that fine-tunes your charge periods for the upcoming day, based on the Solcast future photovoltaic (PV) output forecasts. The crux of this approach is the integration of PV output predictions, the size of your battery and PV array, as well as your daily load utilisation into a single, cohesive automation.
 
-For context, I run a 3.7Kwh inverter, with 16kwh battery - which fits nicely into my 4 hour 'off-peak charge window' and accommodates reasonably my daily usage of around 14-20kwh.
+---
 
-These timings won't work for everyone but should give a really good indication of how to configure and progress the automation of charging.
+### Context: My Own Setup
+
+As a point of reference, my setup includes a 3.7Kwh inverter paired with a 16kwh battery. This configuration aligns well with my 4-hour 'off-peak charge window' and effectively meets my daily energy consumption, which ranges from 14-20kwh. 
+
+---
+
+### Customisation & Considerations
+
+While the timings and specifications outlined here have been tailored for my setup, they can serve as a strong starting point for anyone looking to improve the automation of their own charging cycles. Here are some key considerations:
+
+1. **PV Array Size:** The dimensions of your PV array will influence the rate at which your battery charges from solar power.
+2. **Battery Capacity:** A larger battery might require a longer charge period, depending on your energy consumption habits.
+3. **Load Utilisation:** Understanding your daily energy consumption will help you fine-tune your automation for optimal performance.
+4. **Solcast Predictions:** Incorporating accurate PV output forecasts enables your system to adapt to varying weather conditions and solar availability.
+
+---
+
+### Conclusion
+
+By thoughtfully combining your PV output forecasts with your hardware specifications and daily energy consumption, you can develop an efficient and adaptive automation strategy. This ensures that you're making the most of your renewable energy resources and reducing your reliance on the grid, particularly during peak hours.
 
 ![Screenshot 2023-09-19 at 19 04 32](https://github.com/sofapi/HA_Automations/assets/33787797/bcffc035-2b6e-49a5-9a13-b23c2d4bfc77)
 
