@@ -1,6 +1,10 @@
-# Energy Management Automations
+# Overview
 
 Run an Energy Management Automation to control the charge period the night before, based upon the Solcast future PV output for the day ahead. 
+
+You can base your automations upon the future PV predictions, along with the size of your battery, PV Array and load utilisation. 
+
+For context, I run a 3.7Kwh inverter, with 16kwh battery - which fits nicely into my 4 hour 'off-peak charge window' and accommodates reasonably my daily usage of around 14-20kwh.
 
 ![Screenshot 2023-09-19 at 19 04 32](https://github.com/sofapi/HA_Automations/assets/33787797/bcffc035-2b6e-49a5-9a13-b23c2d4bfc77)
 
@@ -14,13 +18,7 @@ This guide also adds in consideration for an entity, and gauge which you can pop
 * A direct connection to your Fox Ess solution via Modbus (preferably this one: [https://github.com/nathanmarlor/foxess_modbus](https://github.com/nathanmarlor/foxess_modbus))
 
 
-### Overview:
-You can base your automations upon the future PV predictions, along with the size of your battery, PV Array and load utilisation. 
-
-For context, I run a 3.7Kwh inverter, with 16kwh battery - which fits nicely into my 4 hour 'off-peak charge window' and accommodates reasonably my daily usage of around 14-20kwh.
-
-
-## There are four scheduled automations 
+## Scheduled Automations 
 
 ### Automation 1 - Reset to 0
 First and foremost, you need to reset both charge periods to 00:00 - I've found if you don't do this you can have remnants from previous days, or sometimes errors that say there's already data present in charge Window 1, or 2.  So in the interest of a clean slate each day firstly create an Automation to reset the daily charge windows. I also add in a default period where the battery rests between 00:30 and 04:30 and the house consumes GRID in the cheap rate, why consume battery energy when it's cheap. 
@@ -34,10 +32,17 @@ First and foremost, you need to reset both charge periods to 00:00 - I've found 
 ![Screenshot 2023-09-19 at 19 51 59](https://github.com/sofapi/HA_Automations/assets/33787797/f662bbeb-ab96-49ac-929d-af0913d02cb9)
 
 ### Automation 2: 1 Hour of charge
-Now that you understand the basics of charging, we focus on 'Conditions' to make our next part more advanced. 
+Now that you understand the basics of charging, we focus on 'Conditions' to make our next part more advanced. This first automation is designed to get you through to the morning with one hour of charge, if tomorrow is sunny but you're also low on battery. 
 
- 
 ![Screenshot 2023-09-19 at 19 55 54](https://github.com/sofapi/HA_Automations/assets/33787797/dfc12d32-1dd3-459d-bea0-993422a465d9)
+
+* Create a new automation and configure the trigger to be a Fixed Time, in my case 23:45 each day (this is then as close to empty as I can push it).  
+* Now Click 'Add Condition' this means **all** conditions have to be met in order to take action.
+* Condition 1 - Add Device: Solcast PV Forecast and choose the condition; _Current Solcast PV Forecast Forecast Tomorrow energy_ - then select above 14 (this is measured in KwH).
+* Condition 2 - Add Device: FoxEss - Modbus & select: _Current Battery SoC battery level_ below 15 (percent)
+* Select Call Service and choose "Fox Ess - Modbus: Update Charge Period" 
+* RadioCheck Time Period 1 enter 00:30 - 01:30 and select both charge from grid and force charge.
+
 
 
 
