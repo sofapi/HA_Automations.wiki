@@ -23,68 +23,255 @@ This guide also adds in consideration for an entity, and gauge which you can pop
 ## Scheduled Automations 
 
 ### Automation 1
-Reset to 0 and prevent discharge
-I have found you need to reset both charge periods to 00:00 - if you don't do this you can have remnants from previous days, or sometimes errors that say there's already data present in charge Window 1, or 2.  So, in the interest of a clean slate each day firstly create an Automation to reset the daily charge windows. I also add a default period where the battery prevents discharge between 00:30 and 04:30 and the house consumes GRID in the cheap rate... why consume battery energy when it's cheap? 
+ Reset Daily Charge Windows and Prevent Discharge
 
-* Create a new automation and configure the trigger to be a Fixed Time, in my case 22:30 each day.  
-* Select Call Service and choose "Fox Ess - Modbus: Update Charge Period" 
-* Drop down the device box and select your inverter. _(If you want to do this in YAML you'll need your inverter ID. Go to the three dots on this new service and hit show in YAML, this will reveal your ID, you should take a note of this). _ 
-* RadioCheck Time Period 1 enter 00:00 and de-select charge from grid and force charge. Repeat the same steps now for Time period 2.
-* Repeat this step one more time, and now enter your protected discharge period (in my example 00:30 - 04:30). Remember to check the Enable Force Charge selector and NOT charge from grid.
+#### Objective
+
+To ensure optimal battery management, automate the process to reset daily charge windows and set a default period during which battery discharge is prevented. This aids in maintaining a clean slate each day and utilises grid power during low-cost hours.
+
+---
+
+#### Pre-requisites
+
+- Familiarity with setting up automations in your desired platform.
+- Access to your inverter settings and ID.
+
+---
+
+#### Steps
+
+1. **Initialise New Automation:**
+    - Create a new automation and configure the trigger for a **Fixed Time**. For example, set it to trigger at 22:30 each day.
+
+2. **Select Call Service:**
+    - Choose the service option "Fox Ess - Modbus: Update Charge Period".
+
+3. **Choose Inverter:**
+    - From the device drop-down menu, select your inverter.
+    - **Note:** If you're operating in YAML, you'll need your inverter ID. Click on the three dots next to the service option and select 'Show in YAML' to reveal your ID for later use.
+
+4. **Configure Time Periods:**
+    - **Time Period 1:**
+        - Set time to 00:00.
+        - De-select the options for 'Charge from Grid' and 'Force Charge'.
+        
+    - **Time Period 2:**
+        - Repeat the same settings as Time Period 1.
+
+5. **Set Protected Discharge Period:**
+    - Create another action in the automation.
+    - Set the time period (e.g., 00:30 - 04:30).
+    - Ensure to check the 'Enable Force Charge' option while NOT enabling 'Charge from Grid'.
+
+---
+
+#### Rationale
+
+The automation serves to reset all variables at the end of each day, avoiding carry-over data and possible errors. It also sets a default period where the house will consume power from the grid when rates are cheaper, thereby preserving battery life.
 
 ![Screenshot 2023-09-19 at 19 51 59](https://github.com/sofapi/HA_Automations/assets/33787797/f662bbeb-ab96-49ac-929d-af0913d02cb9)
 
 ### Automation 2
-1 Hour of charge for a high PV day forecasted but low SoC.
-Now that you understand the basics of charging, we focus on 'Conditions' to make our next part more advanced. This first automation is designed to get you through to the morning with one hour of charge, if tomorrow is sunny but you're also low on battery. 
+One Hour Charge for High PV Day Forecast with Low SoC
+
+#### Objective
+
+This advanced automation is designed to provide an hour of charging to get you through the morning if a high PV (Photovoltaic) day is forecasted, but your current state of charge (SoC) is low.
 
 ![Screenshot 2023-09-19 at 19 55 54](https://github.com/sofapi/HA_Automations/assets/33787797/dfc12d32-1dd3-459d-bea0-993422a465d9)
 
-* Create a new automation and configure the trigger to be a Fixed Time, in my case 23:45 each day (this is then as close to empty as I can push it).  
-* Now Click 'Add Condition' this means **all** conditions have to be met in order to take action.
-* Condition 1 - Add Device: Solcast PV Forecast and choose the condition; _Current Solcast PV Forecast Forecast Tomorrow energy_ - then select above 14 (this is measured in KwH).
-* Condition 2 - Add Device: FoxEss - Modbus & select: _Current Battery SoC battery level_ below **15** (percent)
-* Select Call Service and choose "Fox Ess - Modbus: Update Charge Period" 
-* RadioCheck Time Period 1 enter 00:30 - 01:30 and select both charge from grid and force charge.
+---
+
+#### Pre-requisites
+
+- Basic understanding of automation creation and conditions.
+- Access to Solcast PV Forecast and FoxEss - Modbus devices.
+
+---
+
+#### Steps
+
+1. **Initialise New Automation:**
+    - Create a new automation and set the trigger for a **Fixed Time** at 23:45 each day.
+
+2. **Add Conditions:**
+    - Click 'Add Condition'. Note that **all** conditions must be met for the automation to activate.
+    
+    - **Condition 1:**
+        - Add Device: Solcast PV Forecast.
+        - Choose condition: _Current Solcast PV Forecast Forecast Tomorrow Energy_.
+        - Set the threshold to above 14 KwH.
+        
+    - **Condition 2:**
+        - Add Device: FoxEss - Modbus.
+        - Choose condition: _Current Battery SoC Battery Level_.
+        - Set the threshold to below 15%.
+    
+3. **Select Service:**
+    - Choose "Fox Ess - Modbus: Update Charge Period".
+  
+4. **Configure Time Period:**
+    - **Time Period 1:**
+        - Set the time to 00:30 - 01:30.
+        - Select both 'Charge from Grid' and 'Force Charge'.
+
+---
+
+#### Rationale
+
+This automation ensures that you optimise your battery charge for the next day's high PV forecast while considering a low current state of charge. It acts as a contingency plan to make the most out of the available solar energy while maintaining your battery health.
 
 
 ### Automation 3
-2 Hour(s) of charge - medium PV forecasted.
-This automation is designed against an average sunny day, after house load it will leave me nicely in 20-30% capacity by the end of the day. 
+Two Hours of Charge for Medium PV Day Forecast
 
-* Create a new automation and configure the trigger to be a Fixed Time, in my case 23:45 each day (this is then as close to empty as I can push it).  
-* Now Click 'Add Condition' this means **all** conditions have to be met in order to take action.
-* Condition 1 - Add Device: Solcast PV Forecast and choose the condition; _Current Solcast PV Forecast Forecast Tomorrow energy_ - then select above, typing 8 and in below, typing 14 (this is measured in KwH).
-* Condition 2 - Add Device: FoxEss - Modbus & select: _Current Battery SoC battery level_ below **40** (percent)
-* Select Call Service and choose "Fox Ess - Modbus: Update Charge Period" 
-* RadioCheck Time Period 1 enter 00:30 - 02:30 and select both charge from grid and force charge.
+#### Objective
+
+This automation aims to provide two hours of charging against a forecast of a moderately sunny day. After accounting for house load, the goal is to maintain a 20-30% battery capacity by day's end.
 
 ![Screenshot 2023-09-19 at 20 23 23](https://github.com/sofapi/HA_Automations/assets/33787797/2edb2876-68d0-438a-a792-49bd421b6e83)
 
-### Automation 4
-1 Hour(s) of charge - medium PV forecasted but high SoC.
-This automation is designed against an average sunny day, after house load it will leave me nicely in 20-30% capacity by the end of the day. 
+---
 
-* Create a new automation and configure the trigger to be a Fixed Time, in my case 23:45 each day (this is then as close to empty as I can push it).  
-* Now Click 'Add Condition' this means **all** conditions have to be met in order to take action.
-* Condition 1 - Add Device: Solcast PV Forecast and choose the condition; _Current Solcast PV Forecast Forecast Tomorrow energy_ - then select above, typing 8 and in below, typing 14 (this is measured in KwH).
-* Condition 2 - Add Device: FoxEss - Modbus & select: _Current Battery SoC battery level_ below **60** (percent)
-* Select Call Service and choose "Fox Ess - Modbus: Update Charge Period" 
-* RadioCheck Time Period 1 enter 00:30 - 01:30 and select both charge from grid and force charge.
+#### Pre-requisites
+
+- A basic understanding of how to create automations and set conditions.
+- Access to Solcast PV Forecast and FoxEss - Modbus devices.
+
+---
+
+#### Steps
+
+1. **Initialise New Automation:**
+    - Create a new automation and set the trigger to a **Fixed Time**, specifically at 23:45 each day.
+
+2. **Add Conditions:**
+    - Click 'Add Condition', implying that **all** conditions must be met for the automation to proceed.
+    
+    - **Condition 1:**
+        - Add Device: Solcast PV Forecast.
+        - Choose condition: _Current Solcast PV Forecast Forecast Tomorrow Energy_.
+        - Set the above threshold to 8 KwH and the below threshold to 14 KwH.
+        
+    - **Condition 2:**
+        - Add Device: FoxEss - Modbus.
+        - Choose condition: _Current Battery SoC Battery Level_.
+        - Set the threshold to below 40%.
+  
+3. **Select Service:**
+    - Opt for "Fox Ess - Modbus: Update Charge Period".
+
+4. **Configure Time Period:**
+    - **Time Period 1:**
+        - Set the time to 00:30 - 02:30.
+        - Enable both 'Charge from Grid' and 'Force Charge'.
+
+---
+
+#### Rationale
+
+This automation is a middle-ground approach to manage your energy storage efficiently based on moderate PV forecasts. It serves as a reliable strategy to balance solar energy utilisation while keeping your battery in a healthy state.
+
+
+### Automation 4
+One Hour of Charge for Medium PV Day with High SoC
+
+#### Objective
+
+This automation is geared towards medium solar forecast days, with the intention to leave your battery at a 20-30% capacity by the end of the day after fulfilling house load requirements.
+
+---
+
+#### Pre-requisites
+
+- Familiarity with automation creation and conditional triggers.
+- Access to Solcast PV Forecast and FoxEss - Modbus devices.
+
+---
+
+#### Steps
+
+1. **Initialise New Automation:**
+    - Create a new automation and configure the trigger for a **Fixed Time** at 23:45 each day.
+
+2. **Add Conditions:**
+    - Click 'Add Condition'. Note that **all** conditions must be satisfied for the automation to activate.
+    
+    - **Condition 1:**
+        - Add Device: Solcast PV Forecast.
+        - Choose condition: _Current Solcast PV Forecast Forecast Tomorrow Energy_.
+        - Set the above threshold to 8 KwH and the below threshold to 14 KwH.
+        
+    - **Condition 2:**
+        - Add Device: FoxEss - Modbus.
+        - Choose condition: _Current Battery SoC Battery Level_.
+        - Set the threshold to below 60%.
+    
+3. **Select Service:**
+    - Choose "Fox Ess - Modbus: Update Charge Period".
+  
+4. **Configure Time Period:**
+    - **Time Period 1:**
+        - Set the time to 00:30 - 01:30.
+        - Select both 'Charge from Grid' and 'Force Charge'.
+
+---
+
+#### Rationale
+
+This automation aims to optimise your energy management on days with moderate solar forecasts, while accounting for a higher current State of Charge (SoC). It aims to make the most of available solar energy, as well as maintain battery health and house load requirements.
 
 
 ### Automation 5
-4 Hour(s) of charge - low PV forecasted and less than 80%.
-This automation is designed against a poor sunny day, after house load it will leave me nicely in 20-30% capacity by the end of the day. 
+Four Hours of Charge for Low PV Day with SoC Below 80%
 
-* Create a new automation and configure the trigger to be a Fixed Time, in my case 23:45 each day (this is then as close to empty as I can push it).  
-* Now Click 'Add Condition' this means **all** conditions have to be met in order to take action.
-* Condition 1 - Add Device: Solcast PV Forecast and choose the condition; _Current Solcast PV Forecast Forecast Tomorrow energy_ - then select above, typing 0 and in below, typing 8 (this is measured in KwH).
-* Condition 2 - Add Device: FoxEss - Modbus & select: _Current Battery SoC battery level_ below **80** (percent)
-* Select Call Service and choose "Fox Ess - Modbus: Update Charge Period" 
-* RadioCheck Time Period 1 enter 00:30 - 04:30 and select both charge from grid and force charge.
+#### Objective
+
+This automation is tailored for days with poor solar forecasts. The intent is to ensure that the battery is left with a 20-30% capacity by the end of the day, after accounting for house load.
 
 ![Screenshot 2023-09-19 at 20 35 29](https://github.com/sofapi/HA_Automations/assets/33787797/d1885963-5841-4cbd-aa04-8d08785fccfc)
+
+---
+
+#### Pre-requisites
+
+- A grasp of basic automation setup and the use of conditions.
+- Access to Solcast PV Forecast and FoxEss - Modbus devices.
+
+---
+
+#### Steps
+
+1. **Initialise New Automation:**
+    - Create a new automation and configure the trigger to be a **Fixed Time** at 23:45 each day.
+
+2. **Add Conditions:**
+    - Click 'Add Condition'. Note that **all** conditions must be fulfilled for the automation to run.
+    
+    - **Condition 1:**
+        - Add Device: Solcast PV Forecast.
+        - Choose condition: _Current Solcast PV Forecast Forecast Tomorrow Energy_.
+        - Set the above threshold to 0 KwH and the below threshold to 8 KwH.
+        
+    - **Condition 2:**
+        - Add Device: FoxEss - Modbus.
+        - Choose condition: _Current Battery SoC Battery Level_.
+        - Set the threshold to below 80%.
+    
+3. **Select Service:**
+    - Choose "Fox Ess - Modbus: Update Charge Period".
+
+4. **Configure Time Period:**
+    - **Time Period 1:**
+        - Set the time to 00:30 - 04:30.
+        - Select both 'Charge from Grid' and 'Force Charge'.
+
+---
+
+#### Rationale
+
+This automation is aimed at maximizing the efficiency of your energy storage and consumption during low solar forecast days, while keeping the State of Charge (SoC) below 80%. By adhering to this strategy, you will be able to make the most of a less than ideal situation, ensuring energy availability and battery health.
+
 
 ### Extra Option:
 To add the entity so you can track charge times and produce a gauge on your dashboard add the following into your configuration.yaml 
